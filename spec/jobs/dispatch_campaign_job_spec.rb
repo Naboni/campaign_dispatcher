@@ -49,7 +49,7 @@ RSpec.describe DispatchCampaignJob, type: :job do
         end
       end
 
-      it "broadcasts progress after each recipient" do
+      it "broadcasts progress after each recipient plus a final update" do
         described_class.new.perform(campaign.id)
 
         expect(Turbo::StreamsChannel).to have_received(:broadcast_replace_to).with(
@@ -57,7 +57,7 @@ RSpec.describe DispatchCampaignJob, type: :job do
           target: "campaign_progress",
           partial: "campaigns/progress",
           locals: { campaign: campaign }
-        ).exactly(5).times
+        ).exactly(6).times
       end
 
       it "broadcasts campaign status when completed" do

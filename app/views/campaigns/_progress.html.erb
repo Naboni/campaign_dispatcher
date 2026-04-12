@@ -4,7 +4,7 @@
 <% processed = sent_count + failed_count %>
 <% percentage = total.zero? ? 0 : (processed * 100.0 / total).round %>
 
-<div class="rounded-lg border border-[#1f1f28] bg-[#16161e] px-5 py-4">
+<div id="campaign_progress" class="rounded-lg border border-[#1f1f28] bg-[#16161e] px-5 py-4">
   <div class="flex items-center justify-between">
     <span class="text-xs font-medium uppercase tracking-wide text-gray-500">Progress</span>
     <span class="text-xs font-medium text-gray-400"><%= processed %> / <%= total %></span>

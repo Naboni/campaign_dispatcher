@@ -21,6 +21,7 @@ class DispatchCampaignJob < ApplicationJob
     end
 
     campaign.completed!
+    broadcast_progress(campaign)
     broadcast_status(campaign)
   end
 
@@ -36,6 +37,8 @@ class DispatchCampaignJob < ApplicationJob
   end
 
   def broadcast_progress(campaign)
+    campaign.recipients.reload
+
     Turbo::StreamsChannel.broadcast_replace_to(
       campaign,
       target: "campaign_progress",
