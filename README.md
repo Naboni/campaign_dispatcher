@@ -6,31 +6,47 @@ A Rails 7.2 app that simulates sending review requests to customers and tracks t
 
 - Ruby 3.2 / Rails 7.2
 - PostgreSQL
-- Sidekiq + Redis (background jobs)
+- Sidekiq + Redis 7 (background jobs)
 - Hotwire (Turbo Streams + Stimulus)
-- Tailwind CSS
+- Tailwind CSS v4
 - RSpec
 
 ## Prerequisites
 
 - **Ruby 3.2** — verify with `ruby -v`
 - **PostgreSQL** — running locally on port 5432
-- **Redis** — running locally on port 6379
+- **Redis 6+** — running locally on port 6379 (Sidekiq requires Redis 6 or higher)
 
-### Windows users
+### Windows-specific setup
 
-Make sure `C:\Ruby32-x64\bin` is added to your system PATH so that `ruby` is available in all terminals.
+**Ruby on PATH:** Add `C:\Ruby32-x64\bin` to your system PATH so `ruby` is available in all terminals. After changing PATH, sign out and back in for it to take effect in all shells. For Git Bash sessions opened before the change, run:
+
+```bash
+export PATH="/c/Ruby32-x64/bin:$PATH"
+```
+
+**Redis on Windows:** Windows does not include Redis natively. Download a portable Redis 7 build:
+
+1. Download the ZIP from [redis-windows releases](https://github.com/redis-windows/redis-windows/releases) (e.g. `Redis-7.4.2-Windows-x64-msys2.zip`)
+2. Extract to `C:\Redis\`
+3. Start the server:
+
+```powershell
+& "C:\Redis\Redis-7.4.2-Windows-x64-msys2\redis-server.exe"
+```
+
+> **Note:** Windows may ship with Redis 3.x via `winget install Redis.Redis`. This version is too old — Sidekiq requires Redis 6+. Make sure you are running Redis 7.x.
 
 ## Setup
 
 ```bash
 bundle install
-rails db:create db:migrate
+ruby bin/rails db:create db:migrate
 ```
 
 ### Environment variables
 
-Copy the example below into a `.env` file in the project root (automatically loaded by `dotenv-rails` in development/test):
+Create a `.env` file in the project root (loaded automatically by `dotenv-rails` in development/test):
 
 ```
 DATABASE_PASSWORD=your_postgres_password
@@ -39,32 +55,22 @@ REDIS_URL=redis://localhost:6379/0
 
 ## Running the app
 
-You need **two terminal windows** running side by side:
+You need **three terminals** running simultaneously:
 
-| Terminal 1 (Server) | Terminal 2 (Tailwind watcher) |
-|---------------------|-------------------------------|
-| `ruby bin/rails server -p 3000` | `ruby bin/rails tailwindcss:watch` |
+| Terminal | Command | Purpose |
+|----------|---------|---------|
+| 1 | `ruby bin/rails server -p 3000` | Web server |
+| 2 | `ruby bin/rails tailwindcss:watch` | Auto-recompiles CSS on view changes |
+| 3 | `bundle exec sidekiq` | Processes background jobs |
 
 Then visit [http://localhost:3000](http://localhost:3000).
 
-Optionally, start Sidekiq in a **third terminal** for background job processing:
-
-```bash
-bundle exec sidekiq
-```
-
-### What each process does
-
-- **Rails server** — serves the web application
-- **Tailwind watcher** — recompiles CSS automatically when view files change
-- **Sidekiq** — processes background jobs (campaign dispatching)
-
-### When do I need to restart the server?
+### When do I need to restart?
 
 | Change type | Restart needed? |
 |-------------|-----------------|
-| Views (`.html.erb`) | No — just refresh the browser |
-| CSS (Tailwind classes) | No — if the watcher is running |
+| Views (`.html.erb`) | No — refresh the browser |
+| Tailwind classes in views | No — watcher rebuilds automatically |
 | Ruby code (models, controllers) | No — Rails auto-reloads in development |
 | Config files (routes, initializers, Gemfile) | **Yes** — restart the Rails server |
 
