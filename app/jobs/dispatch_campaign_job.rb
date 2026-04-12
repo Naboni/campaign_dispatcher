@@ -15,8 +15,41 @@ class DispatchCampaignJob < ApplicationJob
       else
         recipient.sent!
       end
+
+      broadcast_recipient(campaign, recipient)
+      broadcast_progress(campaign)
     end
 
     campaign.completed!
+    broadcast_status(campaign)
+  end
+
+  private
+
+  def broadcast_recipient(campaign, recipient)
+    Turbo::StreamsChannel.broadcast_replace_to(
+      campaign,
+      target: recipient,
+      partial: "campaigns/recipient",
+      locals: { recipient: recipient }
+    )
+  end
+
+  def broadcast_progress(campaign)
+    Turbo::StreamsChannel.broadcast_replace_to(
+      campaign,
+      target: "campaign_progress",
+      partial: "campaigns/progress",
+      locals: { campaign: campaign }
+    )
+  end
+
+  def broadcast_status(campaign)
+    Turbo::StreamsChannel.broadcast_replace_to(
+      campaign,
+      target: "campaign_status",
+      partial: "campaigns/status",
+      locals: { campaign: campaign }
+    )
   end
 end
