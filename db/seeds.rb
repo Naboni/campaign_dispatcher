@@ -1,9 +1,21 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+puts "Seeding campaigns..."
+
+campaign = Campaign.find_or_create_by!(title: "Q2 Customer Feedback") do |c|
+  c.status = :pending
+end
+
+recipients = [
+  { name: "Alice Johnson", email: "alice@example.com" },
+  { name: "Bob Williams", email: "bob@example.com" },
+  { name: "Charlie Davis", email: "charlie@example.com" },
+  { name: "Diana Martinez", email: "diana@example.com" },
+  { name: "Edward Brown", email: "edward@example.com" }
+]
+
+recipients.each do |attrs|
+  campaign.recipients.find_or_create_by!(email: attrs[:email]) do |r|
+    r.name = attrs[:name]
+  end
+end
+
+puts "Created campaign '#{campaign.title}' with #{campaign.recipients.count} recipients."

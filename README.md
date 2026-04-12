@@ -1,6 +1,6 @@
 # Campaign Dispatcher
 
-A Rails 7.2 app that simulates sending review requests to customers and tracks their status in real-time using Hotwire.
+A Rails 7.2 proof-of-concept that simulates sending review requests to customers and tracks their status in real-time using Hotwire.
 
 ## Stack
 
@@ -41,7 +41,7 @@ export PATH="/c/Ruby32-x64/bin:$PATH"
 
 ```bash
 bundle install
-ruby bin/rails db:create db:migrate
+ruby bin/rails db:create db:migrate db:seed
 ```
 
 ### Environment variables
@@ -88,3 +88,30 @@ Requires PostgreSQL running. The test database is created automatically.
 bin/rubocop
 bin/brakeman --no-pager
 ```
+
+## Architectural Decisions
+
+**Turbo-first, Stimulus-light.** Real-time updates are handled entirely by Turbo Streams broadcast from the background job via ActionCable. Stimulus is only used for a flash auto-dismiss controller — deliberate restraint to avoid over-engineering the JavaScript layer.
+
+**Single job, granular broadcasts.** `DispatchCampaignJob` processes all recipients in one job rather than spawning per-recipient jobs. After each recipient is processed, it broadcasts three Turbo Stream updates: the recipient row, the progress bar, and (on completion) the campaign status badge. This keeps the job simple while delivering a smooth real-time experience.
+
+**Integer enums with database defaults.** Status columns use integer-backed Rails enums with `null: false` and `default: 0` constraints at the database level. This ensures data integrity even if records are created outside of Rails.
+
+**Textarea-based bulk input.** Recipients are entered as comma-separated lines in a textarea rather than dynamic nested form fields. This is simpler to implement, easier to use for bulk entry, and parsed server-side — no JavaScript required.
+
+**Guard clauses on dispatch.** The controller checks `pending?` before enqueuing, and the job checks `processing?` before executing. This prevents double-dispatch and makes the system idempotent.
+
+## Future Improvements
+
+With more time, I would add:
+
+- **Per-recipient jobs** — Fan out to individual `SendRecipientJob` instances for better parallelism, retry granularity, and resilience (one failure doesn't block others).
+- **Retry logic with exponential backoff** — Failed recipients could be automatically retried with configurable attempt limits.
+- **Pagination** — Campaign index and recipient lists should paginate for large datasets (Pagy or Kaminari).
+- **Email/phone toggle** — Support both email and phone number recipients with a provider adapter pattern.
+- **Authentication** — Add Devise or a simple session-based auth so campaigns are scoped to users.
+- **Campaign editing** — Allow editing recipients before dispatch, removing or adding entries.
+- **Webhook integration** — Replace simulated sends with real provider callbacks (SendGrid, Twilio) for delivery status.
+- **Rate limiting** — Throttle dispatches to respect provider API limits.
+- **CSV import** — Allow uploading a CSV file of recipients instead of manual text entry.
+- **Dashboard analytics** — Aggregate stats across campaigns: total sent, failure rates, trends over time.
