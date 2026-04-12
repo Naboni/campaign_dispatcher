@@ -93,7 +93,7 @@ redis-cli ping # PONG
 ### 2. Clone and Setup
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/campaign_dispatcher.git
+git clone https://github.com/Naboni/campaign_dispatcher.git
 cd campaign_dispatcher
 bundle install
 bin/rails db:create db:migrate db:seed
