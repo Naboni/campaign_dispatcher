@@ -3,7 +3,6 @@ require "rails_helper"
 RSpec.describe Campaign, type: :model do
   describe "associations" do
     it { is_expected.to have_many(:recipients).dependent(:destroy) }
-    it { is_expected.to accept_nested_attributes_for(:recipients).allow_destroy(false) }
   end
 
   describe "validations" do

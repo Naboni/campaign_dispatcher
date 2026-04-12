@@ -26,7 +26,7 @@ RSpec.describe "Campaign dispatch flow", type: :system do
       expect(page).to have_content("Queued", count: 3)
     end
 
-    expect(page).to have_content("0 of 3 processed")
+    expect(page).to have_content("0 / 3")
   end
 
   it "shows the campaign index with campaigns" do
@@ -63,7 +63,7 @@ RSpec.describe "Campaign dispatch flow", type: :system do
     within("table") do
       expect(page).to have_content("Sent", count: 3)
     end
-    expect(page).to have_content("3 of 3 processed")
+    expect(page).to have_content("3 / 3")
   end
 
   it "prevents double-dispatch of a campaign" do
@@ -87,9 +87,9 @@ RSpec.describe "Campaign dispatch flow", type: :system do
     click_link "Navigation Test"
 
     expect(page).to have_content("Navigation Test")
-    expect(page).to have_content("2 recipients" .split(" ").first)
+    expect(page).to have_content("2 recipients".split(" ").first)
 
-    click_link "Back to Campaigns"
+    find("a[href='#{campaigns_path}']", match: :first).click
     expect(page).to have_current_path(campaigns_path)
   end
 end

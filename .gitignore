@@ -36,3 +36,6 @@
 
 # Ignore bundled gem files.
 *.gem
+
+# Redis snapshot
+dump.rdb
