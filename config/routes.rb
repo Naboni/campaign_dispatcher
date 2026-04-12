@@ -3,7 +3,7 @@ Rails.application.routes.draw do
 
   resources :campaigns, only: %i[index show new create] do
     member do
-      post :dispatch
+      post :deliver
     end
   end
 

@@ -1,0 +1,31 @@
+<% sent_count = campaign.recipients.sent.size %>
+<% failed_count = campaign.recipients.failed.size %>
+<% total = campaign.recipients.size %>
+<% processed = sent_count + failed_count %>
+<% percentage = total.zero? ? 0 : (processed * 100.0 / total).round %>
+
+<div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+  <div class="flex items-center justify-between">
+    <h2 class="text-sm font-medium text-gray-700">Dispatch Progress</h2>
+    <span class="text-sm font-semibold text-gray-900"><%= processed %> of <%= total %> processed</span>
+  </div>
+  <div class="mt-3">
+    <div class="overflow-hidden rounded-full bg-gray-200">
+      <div class="h-2.5 rounded-full transition-all duration-500 ease-out <%= percentage == 100 ? 'bg-green-500' : 'bg-indigo-600' %>" style="width: <%= percentage %>%"></div>
+    </div>
+  </div>
+  <div class="mt-3 flex gap-4 text-xs text-gray-500">
+    <span class="flex items-center gap-1">
+      <span class="inline-block h-2 w-2 rounded-full bg-green-400"></span>
+      Sent: <%= sent_count %>
+    </span>
+    <span class="flex items-center gap-1">
+      <span class="inline-block h-2 w-2 rounded-full bg-red-400"></span>
+      Failed: <%= failed_count %>
+    </span>
+    <span class="flex items-center gap-1">
+      <span class="inline-block h-2 w-2 rounded-full bg-gray-300"></span>
+      Queued: <%= total - processed %>
+    </span>
+  </div>
+</div>

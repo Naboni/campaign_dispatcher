@@ -1,0 +1,5 @@
+<tr id="<%= dom_id(recipient) %>">
+  <td class="whitespace-nowrap py-4 pl-6 pr-3 text-sm font-medium text-gray-900"><%= recipient.name %></td>
+  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500"><%= recipient.email %></td>
+  <td class="whitespace-nowrap px-3 py-4 text-sm"><%= recipient_status_badge(recipient.status) %></td>
+</tr>

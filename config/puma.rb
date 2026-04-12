@@ -27,7 +27,8 @@ threads threads_count, threads_count
 port ENV.fetch("PORT", 3000)
 
 # Allow puma to be restarted by `bin/rails restart` command.
-plugin :tmp_restart
+# Disabled on Windows due to exec-based restart incompatibility.
+plugin :tmp_restart unless Gem.win_platform?
 
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
